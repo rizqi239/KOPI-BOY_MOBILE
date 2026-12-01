@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'Login.dart' show LoginPage;
 import 'auth_service.dart';
@@ -1175,10 +1176,46 @@ class _DashboardPageState extends State<DashboardPage>
     }
   }
 
-  void _sendOrder() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Pesanan siap dibagikan melalui WhatsApp.')),
+  Future<void> _sendOrder() async {
+    if (_cartItems.isEmpty) return;
+
+    final items = _cartItems.entries
+        .map(
+          (entry) =>
+              '${entry.value}x ${entry.key.name} - ${_formatRupiah(entry.key.price * entry.value)}',
+        )
+        .join('\n');
+    final message =
+        'Halo KOPI-BOY, saya ingin memesan:\n\n'
+        '$items\n\n'
+        'Total: ${_formatRupiah(_cartTotal)}';
+
+    var phone = '085888475437';
+    phone = phone.replaceAll(RegExp(r'\D'), '');
+    if (phone.startsWith('0')) {
+      phone = '62${phone.substring(1)}';
+    }
+
+    final uri = Uri.parse(
+      'https://wa.me/$phone?text=${Uri.encodeComponent(message)}',
     );
+
+    try {
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('WhatsApp tidak dapat dibuka.')),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('WhatsApp tidak dapat dibuka.')),
+      );
+    }
   }
 
   void _resetOrder() {
