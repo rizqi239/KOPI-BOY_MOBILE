@@ -105,6 +105,7 @@ class FirebaseAuthService implements AuthService {
         );
       }
 
+      await googleSignIn.signOut();
       final googleUser = await googleSignIn.authenticate();
       final idToken = googleUser.authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
