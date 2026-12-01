@@ -487,6 +487,12 @@ void main() {
     await tester.tap(completePaymentButton);
     await tester.pumpAndSettle();
 
+    expect(
+      find.text(
+        'Terima kasih, pesanan Anda sudah kami terima. Silakan menunggu.',
+      ),
+      findsOneWidget,
+    );
     final transactions = await SalesStore.loadTransactions();
     expect(transactions, hasLength(1));
     expect(transactions.single.total, 28000);

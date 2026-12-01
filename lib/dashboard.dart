@@ -70,9 +70,6 @@ class _DashboardPageState extends State<DashboardPage>
     _restoreOrderTask = _restoreOrder();
   }
 
-  int get _cartCount =>
-      _cartItems.values.fold(0, (total, quantity) => total + quantity);
-
   int get _cartTotal => _cartItems.entries.fold(
     0,
     (total, entry) => total + entry.key.price * entry.value,
@@ -1117,7 +1114,6 @@ class _DashboardPageState extends State<DashboardPage>
   Future<void> _processOrder({required String paymentMethod}) async {
     if (_isProcessingOrder || _cartItems.isEmpty) return;
 
-    final itemCount = _cartCount;
     final items = _cartItems.entries
         .map(
           (entry) => SalesLineItem(
@@ -1149,8 +1145,10 @@ class _DashboardPageState extends State<DashboardPage>
       await _persistOrder();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$itemCount item diproses dan dicatat ke laporan.'),
+        const SnackBar(
+          content: Text(
+            'Terima kasih, pesanan Anda sudah kami terima. Silakan menunggu.',
+          ),
         ),
       );
     } on FormatException catch (error) {
