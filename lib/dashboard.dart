@@ -393,14 +393,8 @@ class _DashboardPageState extends State<DashboardPage>
           padding: const EdgeInsets.only(bottom: 6),
           scrollDirection: Axis.horizontal,
           itemCount: steps.length,
-          separatorBuilder: (context, index) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: isCompact ? 6 : 8),
-            child: Icon(
-              Icons.arrow_forward_rounded,
-              size: isCompact ? 14 : 17,
-              color: const Color(0xFF9A8069),
-            ),
-          ),
+          separatorBuilder: (context, index) =>
+              SizedBox(width: isCompact ? 6 : 8),
           itemBuilder: (context, index) => stepButton(steps[index]),
         ),
       ),

@@ -334,13 +334,8 @@ class _RiwayatPesananPageState extends State<RiwayatPesananPage> {
           padding: const EdgeInsets.only(bottom: 6),
           scrollDirection: Axis.horizontal,
           itemCount: steps.length,
-          separatorBuilder: (context, index) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: isCompact ? 6 : 8),
-            child: const Icon(
-              Icons.chevron_right_rounded,
-              color: Color(0xFF8A7562),
-            ),
-          ),
+          separatorBuilder: (context, index) =>
+              SizedBox(width: isCompact ? 6 : 8),
           itemBuilder: (context, index) => stepButton(steps[index]),
         ),
       ),

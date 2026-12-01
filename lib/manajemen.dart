@@ -393,13 +393,15 @@ class _ManajemenPageState extends State<ManajemenPage> {
         children: [
           Row(
             children: [
-              IconButton(
+              TextButton(
                 key: const ValueKey('management-back-button'),
-                tooltip: 'Kembali ke POS',
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: Color(0xFF4A2919),
+                child: const Text(
+                  'Kembali',
+                  style: TextStyle(
+                    color: Color(0xFF4A2919),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -524,13 +526,8 @@ class _ManajemenPageState extends State<ManajemenPage> {
           padding: const EdgeInsets.only(bottom: 6),
           scrollDirection: Axis.horizontal,
           itemCount: steps.length,
-          separatorBuilder: (context, index) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: isCompact ? 6 : 8),
-            child: const Icon(
-              Icons.chevron_right_rounded,
-              color: Color(0xFF8A7562),
-            ),
-          ),
+          separatorBuilder: (context, index) =>
+              SizedBox(width: isCompact ? 6 : 8),
           itemBuilder: (context, index) => stepButton(steps[index]),
         ),
       ),
