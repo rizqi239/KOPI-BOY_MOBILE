@@ -86,12 +86,12 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
           ),
           SafeArea(
-            child: Column(
-              children: [
-                _buildHeader(isDesktop),
-                Expanded(
-                  child: isDesktop
-                      ? Row(
+            child: isDesktop
+                ? Column(
+                    children: [
+                      _buildHeader(isDesktop),
+                      Expanded(
+                        child: Row(
                           children: [
                             Expanded(
                               flex: 58,
@@ -113,20 +113,28 @@ class _RegisterPageState extends State<RegisterPage> {
                               ),
                             ),
                           ],
-                        )
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
-                          child: Column(
-                            children: [
-                              _buildHero(),
-                              const SizedBox(height: 28),
-                              _buildRegisterCard(),
-                            ],
-                          ),
                         ),
-                ),
-              ],
-            ),
+                      ),
+                    ],
+                  )
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      const verticalPadding = 20.0;
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: verticalPadding,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight -
+                                verticalPadding * 2,
+                          ),
+                          child: Center(child: _buildRegisterCard()),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -285,9 +293,10 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Widget _buildRegisterCard() {
+    final availableWidth = MediaQuery.sizeOf(context).width - 40;
     return Container(
       key: _registerCardKey,
-      width: 410,
+      width: availableWidth < 410 ? availableWidth : 410,
       padding: const EdgeInsets.fromLTRB(34, 28, 34, 24),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFEFC),
@@ -511,26 +520,29 @@ class _RegisterPageState extends State<RegisterPage> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'G',
-                            style: TextStyle(
-                              color: Color(0xFF4285F4),
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'G',
+                              style: TextStyle(
+                                color: Color(0xFF4285F4),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 10),
-                          Text(
-                            'Daftar dengan Google',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
+                            SizedBox(width: 10),
+                            Text(
+                              'Daftar dengan Google',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
               ),
             ),

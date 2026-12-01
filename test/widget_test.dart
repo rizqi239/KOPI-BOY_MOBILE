@@ -42,7 +42,7 @@ void main() {
     expect(find.text('Masuk ke akun'), findsOneWidget);
   });
 
-  testWidgets('Header login tampil di layar mobile', (tester) async {
+  testWidgets('Kartu login fokus di tengah pada layar mobile', (tester) async {
     tester.view.physicalSize = const Size(375, 812);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -50,12 +50,12 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Login'), findsOneWidget);
-    expect(find.text('Daftar'), findsOneWidget);
+    expect(find.text('Masuk ke akun'), findsOneWidget);
+    expect(find.text('Selamat datang di'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Header register menampilkan tombol Login dan Daftar di mobile', (
+  testWidgets('Kartu register fokus di tengah pada layar mobile', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(375, 812);
@@ -65,13 +65,8 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: RegisterPage()));
 
-    expect(find.text('Login'), findsOneWidget);
-    expect(find.text('Daftar'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    await tester.tap(find.text('Daftar'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('Buat akun baru'), findsOneWidget);
+    expect(find.text('Mulai cerita baru'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

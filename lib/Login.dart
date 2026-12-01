@@ -216,17 +216,23 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ],
                   )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-                    child: Column(
-                      children: [
-                        _buildMobileHeader(),
-                        const SizedBox(height: 28),
-                        _buildHero(),
-                        const SizedBox(height: 28),
-                        _buildLoginCard(),
-                      ],
-                    ),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      const verticalPadding = 20.0;
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: verticalPadding,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight -
+                                verticalPadding * 2,
+                          ),
+                          child: Center(child: _buildLoginCard()),
+                        ),
+                      );
+                    },
                   ),
           ),
         ],
@@ -338,91 +344,6 @@ class _LoginPageState extends State<LoginPage> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildMobileHeader() {
-    final isNarrow = MediaQuery.sizeOf(context).width < 500;
-    final brand = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF1F2A3D),
-            border: Border.all(color: const Color(0xFFC8A39A)),
-          ),
-          alignment: Alignment.center,
-          child: const Text(
-            'KB',
-            style: TextStyle(
-              color: Color(0xFFF0C9A6),
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        const Text(
-          'KOPI-BOY',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-      ],
-    );
-
-    final loginButton = FilledButton(
-      onPressed: _focusLoginForm,
-      style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFFF1BE83),
-        foregroundColor: const Color(0xFF3A2520),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      ),
-      child: const Text(
-        'Login',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-      ),
-    );
-    final registerButton = FilledButton(
-      onPressed: _openRegister,
-      style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFFF1BE83),
-        foregroundColor: const Color(0xFF3A2520),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      ),
-      child: const Text(
-        'Daftar',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-      ),
-    );
-
-    if (isNarrow) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(children: [brand]),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [loginButton, const SizedBox(width: 6), registerButton],
-          ),
-        ],
-      );
-    }
-
-    return Row(
-      children: [
-        brand,
-        const Spacer(),
-        loginButton,
-        const SizedBox(width: 6),
-        registerButton,
-      ],
     );
   }
 
