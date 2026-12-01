@@ -129,14 +129,12 @@ class _RiwayatPesananPageState extends State<RiwayatPesananPage> {
           width: iconSize,
           height: iconSize,
           decoration: BoxDecoration(
-            color: const Color(0xFF4A2919),
             borderRadius: BorderRadius.circular(14),
           ),
-          alignment: Alignment.center,
-          child: Icon(
-            Icons.restaurant_menu_rounded,
-            color: const Color(0xFFF7EEDC),
-            size: isMobile ? 24 : 30,
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            'assets/kopi_boy_logo.jpg',
+            fit: BoxFit.cover,
           ),
         ),
         SizedBox(width: isMobile ? 10 : 16),

@@ -215,17 +215,12 @@ class _LoginPageState extends State<LoginPage> {
               height: 42,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF1F2A3D),
                 border: Border.all(color: const Color(0xFFC8A39A)),
               ),
-              alignment: Alignment.center,
-              child: const Text(
-                'KB',
-                style: TextStyle(
-                  color: Color(0xFFF0C9A6),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                ),
+              clipBehavior: Clip.antiAlias,
+              child: Image.asset(
+                'assets/kopi_boy_logo.jpg',
+                fit: BoxFit.cover,
               ),
             ),
             const SizedBox(width: 12),
