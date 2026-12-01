@@ -32,6 +32,10 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+backend/.env
+backend/.env.local
+backend/node_modules/
+backend/.next/
 
 # Symbolication related
 app.*.symbols
