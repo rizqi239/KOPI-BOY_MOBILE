@@ -1,0 +1,129 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
+enum UserRole { admin, customer }
+
+const _adminEmails = {'rizqi@gmail.com'};
+
+UserRole roleForEmail(String? email) {
+  final normalizedEmail = email?.trim().toLowerCase();
+  return _adminEmails.contains(normalizedEmail)
+      ? UserRole.admin
+      : UserRole.customer;
+}
+
+class AuthSession {
+  const AuthSession({required this.role, this.displayName});
+
+  final String? displayName;
+  final UserRole role;
+}
+
+abstract interface class AuthService {
+  Future<void> register({
+    required String displayName,
+    required String email,
+    required String password,
+  });
+
+  Future<AuthSession> signIn({required String email, required String password});
+
+  Future<void> signOut();
+}
+
+class FirebaseAuthService implements AuthService {
+  FirebaseAuthService({this.auth});
+
+  final FirebaseAuth? auth;
+
+  FirebaseAuth get _client => auth ?? FirebaseAuth.instance;
+
+  @override
+  Future<void> register({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _client.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      await user?.updateDisplayName(displayName.trim());
+    } on FirebaseAuthException catch (error) {
+      throw AuthFailure(_messageFor(error, isRegistration: true));
+    }
+  }
+
+  @override
+  Future<AuthSession> signIn({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _client.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user == null) {
+        throw const AuthFailure('Login gagal. Silakan coba lagi.');
+      }
+
+      final role = roleForEmail(user.email);
+      return AuthSession(
+        displayName: user.displayName,
+        role: role,
+      );
+    } on FirebaseAuthException catch (error) {
+      throw AuthFailure(_messageFor(error, isRegistration: false));
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _client.signOut();
+    } on FirebaseAuthException catch (error) {
+      throw AuthFailure(_messageFor(error, isRegistration: false));
+    }
+  }
+
+  String _messageFor(
+    FirebaseAuthException error, {
+    required bool isRegistration,
+  }) {
+    switch (error.code) {
+      case 'email-already-in-use':
+        return 'Email ini sudah terdaftar. Silakan masuk.';
+      case 'invalid-email':
+        return 'Format email tidak valid.';
+      case 'weak-password':
+        return 'Password terlalu lemah. Gunakan minimal 8 karakter.';
+      case 'operation-not-allowed':
+        return 'Aktifkan metode Email/Password di Firebase Authentication.';
+      case 'user-disabled':
+        return 'Akun ini dinonaktifkan.';
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+        return 'Email atau password salah.';
+      case 'too-many-requests':
+        return 'Terlalu banyak percobaan. Coba lagi nanti.';
+      case 'network-request-failed':
+        return 'Tidak dapat terhubung. Periksa koneksi internet.';
+      default:
+        final message = error.message;
+        if (message != null && message.isNotEmpty) return message;
+        return isRegistration
+            ? 'Pendaftaran gagal. Silakan coba lagi.'
+            : 'Login gagal. Silakan coba lagi.';
+    }
+  }
+}
+
+class AuthFailure implements Exception {
+  const AuthFailure(this.message);
+
+  final String message;
+}

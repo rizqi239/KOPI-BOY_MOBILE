@@ -1,0 +1,23 @@
+{
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "coffe-boy-57705",
+          "configurations": {
+            "android": "1:65870227774:android:bc2551edcebb7297b4646f",
+            "web": "1:65870227774:web:870a5997decfefe3b4646f",
+            "windows": "1:65870227774:web:2e87ed4997bcc74eb4646f"
+          }
+        }
+      },
+      "android": {
+        "default": {
+          "projectId": "coffe-boy-57705",
+          "appId": "1:65870227774:android:bc2551edcebb7297b4646f",
+          "fileOutput": "android/app/google-services.json"
+        }
+      }
+    }
+  }
+}
