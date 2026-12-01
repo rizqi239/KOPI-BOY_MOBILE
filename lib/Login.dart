@@ -110,6 +110,44 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    setState(() => _isSigningIn = true);
+    try {
+      final authService = widget.authService ?? FirebaseAuthService();
+      final session = await authService.signInWithGoogle();
+      if (!mounted) return;
+
+      if (session.role != _selectedRole) {
+        await authService.signOut();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Role yang dipilih tidak sesuai dengan role akun Google.'),
+          ),
+        );
+        return;
+      }
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => DashboardPage(
+            userName: session.displayName?.isNotEmpty == true
+                ? session.displayName!
+                : 'Pengguna',
+            role: session.role,
+            authService: authService,
+          ),
+        ),
+      );
+    } on AuthFailure catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -606,7 +644,7 @@ class _LoginPageState extends State<LoginPage> {
             width: double.infinity,
             height: 46,
             child: OutlinedButton(
-              onPressed: () {},
+              onPressed: _isSigningIn ? null : _signInWithGoogle,
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF3A3A3A),
                 side: const BorderSide(color: Color(0xFFD5D5D5)),

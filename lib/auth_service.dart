@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 enum UserRole { admin, customer }
 
@@ -26,6 +27,8 @@ abstract interface class AuthService {
   });
 
   Future<AuthSession> signIn({required String email, required String password});
+
+  Future<AuthSession> signInWithGoogle();
 
   Future<void> signOut();
 }
@@ -83,7 +86,47 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() async {
     try {
+      await GoogleSignIn.instance.signOut();
       await _client.signOut();
+    } on FirebaseAuthException catch (error) {
+      throw AuthFailure(_messageFor(error, isRegistration: false));
+    }
+  }
+
+  @override
+  Future<AuthSession> signInWithGoogle() async {
+    try {
+      final googleSignIn = GoogleSignIn.instance;
+      await googleSignIn.initialize();
+
+      if (!googleSignIn.supportsAuthenticate()) {
+        throw const AuthFailure(
+          'Google Sign-In belum didukung pada perangkat ini.',
+        );
+      }
+
+      final googleUser = await googleSignIn.authenticate();
+      final idToken = googleUser.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw const AuthFailure('Token Google gagal diperoleh.');
+      }
+
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      final result = await _client.signInWithCredential(credential);
+      final user = result.user;
+      if (user == null) {
+        throw const AuthFailure('Login Google gagal. Silakan coba lagi.');
+      }
+
+      return AuthSession(
+        displayName: user.displayName ?? googleUser.displayName,
+        role: roleForEmail(user.email),
+      );
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        throw const AuthFailure('Login Google dibatalkan.');
+      }
+      throw const AuthFailure('Login Google gagal. Silakan coba lagi.');
     } on FirebaseAuthException catch (error) {
       throw AuthFailure(_messageFor(error, isRegistration: false));
     }

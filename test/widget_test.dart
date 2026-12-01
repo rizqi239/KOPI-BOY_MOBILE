@@ -1121,6 +1121,11 @@ class _FakeAuthService implements AuthService {
   }
 
   @override
+  Future<AuthSession> signInWithGoogle() async {
+    return AuthSession(displayName: 'Rizqi Google', role: role);
+  }
+
+  @override
   Future<void> signOut() async {
     signOutCalled = true;
   }
