@@ -1198,8 +1198,10 @@ class _DashboardPageState extends State<DashboardPage>
 
   Future<void> _openMenuPage() async {
     final result = await Navigator.of(context).push<MenuPageResult>(
-      MaterialPageRoute<MenuPageResult>(
-        builder: (_) =>
+      PageRouteBuilder<MenuPageResult>(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) =>
             MenuPage(onAddToOrder: _addFromMenuPage, canManageMenu: _isAdmin),
       ),
     );
@@ -1238,8 +1240,10 @@ class _DashboardPageState extends State<DashboardPage>
     if (!_isAdmin) return;
 
     final result = await Navigator.of(context).push<ManagementNavigationResult>(
-      MaterialPageRoute<ManagementNavigationResult>(
-        builder: (_) => const ManajemenPage(),
+      PageRouteBuilder<ManagementNavigationResult>(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) => const ManajemenPage(),
       ),
     );
     if (!mounted || result == null) return;
@@ -1261,8 +1265,10 @@ class _DashboardPageState extends State<DashboardPage>
     if (!_isAdmin) return;
 
     final result = await Navigator.of(context).push<HistoryNavigationResult>(
-      MaterialPageRoute<HistoryNavigationResult>(
-        builder: (_) => const RiwayatPesananPage(),
+      PageRouteBuilder<HistoryNavigationResult>(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) => const RiwayatPesananPage(),
       ),
     );
     if (!mounted || result == null) return;
@@ -1282,8 +1288,10 @@ class _DashboardPageState extends State<DashboardPage>
 
   Future<void> _openPaymentPage() async {
     final paymentResult = await Navigator.of(context).push<PaymentResult>(
-      MaterialPageRoute<PaymentResult>(
-        builder: (_) => PembayaranPage(
+      PageRouteBuilder<PaymentResult>(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) => PembayaranPage(
           isAdmin: _isAdmin,
           items: _cartItems.entries
               .map(
