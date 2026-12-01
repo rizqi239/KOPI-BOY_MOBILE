@@ -4,6 +4,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 enum UserRole { admin, customer }
 
 const _adminEmails = {'rizqi@gmail.com'};
+const _googleServerClientId =
+    '65870227774-rrtumgasmn1l2983lccue9jhr151amqg.apps.googleusercontent.com';
 
 UserRole roleForEmail(String? email) {
   final normalizedEmail = email?.trim().toLowerCase();
@@ -97,7 +99,9 @@ class FirebaseAuthService implements AuthService {
   Future<AuthSession> signInWithGoogle() async {
     try {
       final googleSignIn = GoogleSignIn.instance;
-      await googleSignIn.initialize();
+      await googleSignIn.initialize(
+        serverClientId: _googleServerClientId,
+      );
 
       if (!googleSignIn.supportsAuthenticate()) {
         throw const AuthFailure(
@@ -127,8 +131,18 @@ class FirebaseAuthService implements AuthService {
       if (error.code == GoogleSignInExceptionCode.canceled) {
         throw const AuthFailure('Login Google dibatalkan.');
       }
-      throw const AuthFailure('Login Google gagal. Silakan coba lagi.');
+      final details = error.description;
+      throw AuthFailure(
+        details == null || details.isEmpty
+            ? 'Login Google gagal (${error.code}). Periksa konfigurasi Firebase.'
+            : 'Login Google gagal: $details',
+      );
     } on FirebaseAuthException catch (error) {
+      if (error.code == 'operation-not-allowed') {
+        throw const AuthFailure(
+          'Metode Google belum diaktifkan di Firebase Authentication.',
+        );
+      }
       throw AuthFailure(_messageFor(error, isRegistration: false));
     }
   }
