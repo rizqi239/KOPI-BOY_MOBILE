@@ -1053,6 +1053,26 @@ void main() {
     expect(find.text('Ringkasan Order'), findsOneWidget);
   });
 
+  testWidgets('Daftar dengan Google membuka dashboard', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final authService = _FakeAuthService();
+    await tester.pumpWidget(
+      MaterialApp(home: RegisterPage(authService: authService)),
+    );
+
+    final googleButton = find.byKey(const ValueKey('register-google-sign-in'));
+    await tester.ensureVisible(googleButton);
+    await tester.tap(googleButton);
+    await tester.pumpAndSettle();
+
+    expect(authService.googleSignInCalled, isTrue);
+    expect(find.text('Ringkasan Order'), findsOneWidget);
+  });
+
   testWidgets('Pendaftaran admin diizinkan untuk email dalam allowlist', (
     tester,
   ) async {
@@ -1102,6 +1122,7 @@ class _FakeAuthService implements AuthService {
   final UserRole role;
   String? registeredEmail;
   bool signOutCalled = false;
+  bool googleSignInCalled = false;
 
   @override
   Future<void> register({
@@ -1122,6 +1143,7 @@ class _FakeAuthService implements AuthService {
 
   @override
   Future<AuthSession> signInWithGoogle() async {
+    googleSignInCalled = true;
     return AuthSession(displayName: 'Rizqi Google', role: role);
   }
 

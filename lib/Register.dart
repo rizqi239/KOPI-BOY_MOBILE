@@ -497,6 +497,43 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
               ),
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: OutlinedButton(
+                      key: const ValueKey('register-google-sign-in'),
+                      onPressed: _isSubmitting ? null : _signUpWithGoogle,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF3A3A3A),
+                        side: const BorderSide(color: Color(0xFFD5D5D5)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'G',
+                            style: TextStyle(
+                              color: Color(0xFF4285F4),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            'Daftar dengan Google',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
             const SizedBox(height: 18),
             Center(
               child: Wrap(
@@ -617,6 +654,46 @@ class _RegisterPageState extends State<RegisterPage> {
           builder: (_) => DashboardPage(
             userName: _nameController.text.trim(),
             role: accountRole,
+            authService: authService,
+          ),
+        ),
+      );
+    } on AuthFailure catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _signUpWithGoogle() async {
+    setState(() => _isSubmitting = true);
+    try {
+      final authService = widget.authService ?? FirebaseAuthService();
+      final session = await authService.signInWithGoogle();
+      if (!mounted) return;
+
+      if (session.role != _selectedRole) {
+        await authService.signOut();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Role yang dipilih tidak sesuai dengan role akun Google.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => DashboardPage(
+            userName: session.displayName?.isNotEmpty == true
+                ? session.displayName!
+                : 'Pengguna',
+            role: session.role,
             authService: authService,
           ),
         ),
